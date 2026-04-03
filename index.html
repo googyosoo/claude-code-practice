@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLAUDE CODE // COMMAND MATRIX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-cyan: #00ffff;
+            --neon-green: #00ff41;
+            --neon-yellow: #ffff00;
+            --neon-orange: #ff6600;
+            --neon-purple: #bf00ff;
+            --neon-red: #ff3366;
+            --dark-bg: #0a0a0f;
+            --darker-bg: #050508;
+            --card-bg: rgba(10, 10, 20, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --border-glow: rgba(0, 255, 255, 0.3);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--dark-bg);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(90deg, rgba(0, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(rgba(0, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--darker-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            animation: float 20s infinite linear;
+            opacity: 0.4;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+        }
+
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--neon-cyan); }
+            50% { box-shadow: 0 0 40px var(--neon-pink); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-cyan));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 3s linear infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .subtitle {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--neon-green);
+            margin-top: 10px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Sticky Navigation */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-glow);
+            padding: 10px 0;
+        }
+
+        .nav-wrapper {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .nav-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-glow);
+            padding: 10px 15px 10px 40px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .search-box::before {
+            content: ">";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: 1px solid var(--border-glow);
+            color: var(--neon-cyan);
+            padding: 8px 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-btn:hover {
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+        }
+
+        .control-btn.active {
+            background: var(--neon-pink);
+            border-color: var(--neon-pink);
+            color: #fff;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #888;
+            padding: 8px 16px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .nav-btn.active {
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+            border-color: var(--neon-cyan);
+        }
+
+        .nav-btn .count {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .nav-btn.active .count {
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        /* Terminal Section */
+        .terminal-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .terminal {
+            background: #0d0d0d;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.15);
+        }
+
+        .terminal-bar {
+            background: linear-gradient(90deg, #1a1a2e, #16213e);
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .terminal-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .terminal-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .terminal-btn.red { background: #ff5f56; }
+        .terminal-btn.yellow { background: #ffbd2e; }
+        .terminal-btn.green { background: #27ca40; }
+
+        .terminal-title-bar {
+            flex: 1;
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            height: 350px;
+            overflow-y: auto;
+        }
+
+        .terminal-output {
+            margin-bottom: 15px;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        .terminal-line.input { color: var(--neon-green); }
+        .terminal-line.output { color: #b0b0b0; }
+        .terminal-line.error { color: #ff6b6b; }
+        .terminal-line.success { color: var(--neon-green); }
+        .terminal-line.info { color: var(--neon-cyan); }
+        .terminal-line.warning { color: var(--neon-yellow); }
+
+        .terminal-prompt {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prompt-symbol { color: var(--neon-pink); font-weight: bold; }
+        .prompt-path { color: var(--neon-cyan); }
+        .prompt-arrow { color: var(--neon-green); }
+
+        #terminalInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--neon-green);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .quick-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .quick-cmd {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: var(--neon-cyan);
+            padding: 6px 12px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 15px;
+        }
+
+        .quick-cmd:hover {
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+        }
+
+        /* Category Sections */
+        .category {
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .category.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid;
+            border-image: linear-gradient(90deg, var(--neon-pink), transparent) 1;
+        }
+
+        .category-icon {
+            font-size: 1.5rem;
+        }
+
+        .category-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--neon-pink);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .category-desc {
+            color: #666;
+            font-size: 0.85rem;
+            margin-left: auto;
+        }
+
+        /* Command Cards Grid */
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .command-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .command-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .command-card:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.1);
+        }
+
+        .command-card:hover::before {
+            opacity: 1;
+        }
+
+        .command-card.favorite {
+            border-color: var(--neon-yellow);
+        }
+
+        .command-card.favorite::before {
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-orange));
+            opacity: 1;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .command-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--neon-green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .command-name .slash {
+            color: var(--neon-yellow);
+        }
+
+        .command-alias {
+            font-size: 0.7rem;
+            color: var(--neon-orange);
+            background: rgba(255, 102, 0, 0.15);
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 102, 0, 0.3);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-action {
+            background: transparent;
+            border: none;
+            color: #444;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            transition: all 0.2s;
+            border-radius: 5px;
+        }
+
+        .card-action:hover {
+            color: var(--neon-cyan);
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .card-action.favorited {
+            color: var(--neon-yellow);
+        }
+
+        .command-desc {
+            color: #999;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .command-usage {
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 3px solid var(--neon-pink);
+            padding: 10px 12px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .command-usage-title {
+            color: var(--neon-pink);
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .command-usage-text {
+            color: #777;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 0.65rem;
+            padding: 3px 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 10px;
+        }
+
+        .tag-essential {
+            background: rgba(0, 255, 65, 0.15);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .tag-advanced {
+            background: rgba(255, 0, 255, 0.15);
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        .tag-pro {
+            background: rgba(255, 255, 0, 0.15);
+            border: 1px solid var(--neon-yellow);
+            color: var(--neon-yellow);
+        }
+
+        .tag-new {
+            background: rgba(0, 255, 255, 0.15);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        /* Keyboard Shortcuts Panel */
+        .shortcuts-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 15px;
+            z-index: 900;
+            max-width: 280px;
+            display: none;
+        }
+
+        .shortcuts-panel.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shortcuts-title {
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.8rem;
+        }
+
+        .shortcut-key {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--border-glow);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--neon-cyan);
+            font-size: 0.75rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            background: linear-gradient(0deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+        }
+
+        .footer-text {
+            color: #555;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .footer-link {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: var(--neon-pink);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card-bg);
+            border: 1px solid var(--neon-green);
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: var(--neon-green);
+            font-size: 0.9rem;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        /* Help Grid */
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .help-item {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .help-item span {
+            color: var(--neon-green);
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            header {
+                padding: 25px 15px 20px;
+            }
+
+            .logo-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+
+            h1 {
+                letter-spacing: 3px;
+            }
+
+            .stats-bar {
+                gap: 20px;
+            }
+
+            .stat-number {
+                font-size: 1.4rem;
+            }
+
+            .nav-top {
+                flex-direction: column;
+            }
+
+            .search-box {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .nav-controls {
+                width: 100%;
+                justify-content: center;
+            }
+
+            nav {
+                justify-content: flex-start;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 10px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            nav::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            .nav-btn {
+                flex-shrink: 0;
+            }
+
+            .commands-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .terminal-body {
+                height: 280px;
+            }
+
+            .quick-commands {
+                justify-content: flex-start;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .quick-cmd {
+                flex-shrink: 0;
+            }
+
+            .category-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .category-desc {
+                margin-left: 0;
+                margin-top: 5px;
+            }
+
+            .shortcuts-panel {
+                display: none !important;
+            }
+
+            .command-card {
+                padding: 15px;
+            }
+
+            .command-name {
+                font-size: 1rem;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .terminal-prompt {
+                font-size: 0.8rem;
+            }
+
+            #terminalInput {
+                font-size: 0.85rem;
+            }
+
+            .help-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Dark/Light theme toggle indicator */
+        .theme-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">&#9000;</div>
+            <div>
+                <h1>CLAUDE CODE</h1>
+                <p class="subtitle">// COMMAND MATRIX v2026.04 //</p>
+            </div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCommands">0</div>
+                <div class="stat-label">Total Commands</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="categories">10</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="favorites">0</div>
+                <div class="stat-label">Favorites</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sticky-nav">
+        <div class="nav-wrapper">
+            <div class="nav-top">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search commands...">
+                </div>
+                <div class="nav-controls">
+                    <button class="control-btn" id="favoritesBtn" title="Show Favorites">
+                        <span>&#9733;</span> Favorites
+                    </button>
+                    <button class="control-btn" id="shortcutsBtn" title="Keyboard Shortcuts">
+                        <span>&#8984;</span> Keys
+                    </button>
+                </div>
+            </div>
+            <nav id="categoryNav">
+                <button class="nav-btn active" data-category="all">ALL <span class="count" id="allCount">0</span></button>
+                <button class="nav-btn" data-category="basic">BASIC <span class="count">6</span></button>
+                <button class="nav-btn" data-category="session">SESSION <span class="count">8</span></button>
+                <button class="nav-btn" data-category="context">CONTEXT <span class="count">5</span></button>
+                <button class="nav-btn" data-category="model">MODEL <span class="count">10</span></button>
+                <button class="nav-btn" data-category="file">FILE <span class="count">7</span></button>
+                <button class="nav-btn" data-category="github">GITHUB <span class="count">5</span></button>
+                <button class="nav-btn" data-category="mcp">MCP <span class="count">7</span></button>
+                <button class="nav-btn" data-category="account">ACCOUNT <span class="count">7</span></button>
+                <button class="nav-btn" data-category="stats">STATS <span class="count">12</span></button>
+            </nav>
+        </div>
+    </div>
+
+    <main>
+        <!-- Terminal Simulator -->
+        <section class="terminal-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span>&#9658;</span> INTERACTIVE TERMINAL
+                </h2>
+                <span style="color: #666; font-size: 0.85rem;">Tab: autocomplete | &#8593;&#8595;: history</span>
+            </div>
+            <div class="terminal">
+                <div class="terminal-bar">
+                    <div class="terminal-btn red" title="Close"></div>
+                    <div class="terminal-btn yellow" title="Minimize"></div>
+                    <div class="terminal-btn green" title="Maximize"></div>
+                    <span class="terminal-title-bar">claude-code ~/my-project</span>
+                </div>
+                <div class="terminal-body" id="terminalBody">
+                    <div class="terminal-output" id="terminalOutput">
+                        <div class="terminal-line info">Welcome to Claude Code Simulator!</div>
+                        <div class="terminal-line output">Type /help for commands or click any command card below.</div>
+                        <div class="terminal-line output"></div>
+                    </div>
+                    <div class="terminal-prompt">
+                        <span class="prompt-symbol">claude</span>
+                        <span class="prompt-path">~/project</span>
+                        <span class="prompt-arrow">></span>
+                        <input type="text" id="terminalInput" placeholder="Enter command..." autocomplete="off" spellcheck="false">
+                    </div>
+                </div>
+                <div class="quick-commands" id="quickCommands">
+                    <button class="quick-cmd" data-cmd="/help">/help</button>
+                    <button class="quick-cmd" data-cmd="/model">/model</button>
+                    <button class="quick-cmd" data-cmd="/status">/status</button>
+                    <button class="quick-cmd" data-cmd="/cost">/cost</button>
+                    <button class="quick-cmd" data-cmd="/context">/context</button>
+                    <button class="quick-cmd" data-cmd="/doctor">/doctor</button>
+                    <button class="quick-cmd" data-cmd="/diff">/diff</button>
+                    <button class="quick-cmd" data-cmd="/clear">/clear</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Command Categories will be injected here -->
+        <div id="commandsContainer"></div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">CLAUDE CODE MATRIX</div>
+            <p class="footer-text">
+                An interactive guide to all Claude Code commands.<br>
+                Built for developers, by developers.
+            </p>
+            <div class="footer-links">
+                <a href="https://docs.anthropic.com" class="footer-link" target="_blank">Documentation</a>
+                <a href="https://github.com/anthropics/claude-code" class="footer-link" target="_blank">GitHub</a>
+                <a href="https://anthropic.com" class="footer-link" target="_blank">Anthropic</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shortcuts Panel -->
+    <div class="shortcuts-panel" id="shortcutsPanel">
+        <div class="shortcuts-title">
+            <span>Keyboard Shortcuts</span>
+            <button class="card-action" id="closeShortcuts">&times;</button>
+        </div>
+        <div class="shortcut-item">
+            <span>Focus search</span>
+            <span class="shortcut-key">Ctrl + K</span>
+        </div>
+        <div class="shortcut-item">
+            <span>Focus terminal</span>
+            <span class="shortcut-key">Ctrl + `</span>
+        </div>
+        <div class="shortcut-item">
+            <span>Show favorites</span>
+            <span class="shortcut-key">Ctrl + F</span>
+        </div>
+        <div class="shortcut-item">
+            <span>Clear terminal</span>
+            <span class="shortcut-key">Ctrl + L</span>
+        </div>
+        <div class="shortcut-item">
+            <span>Scroll to top</span>
+            <span class="shortcut-key">Home</span>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =============================================
+        // COMMANDS DATABASE - ALL CLAUDE CODE COMMANDS
+        // =============================================
+        const commandsDatabase = [
+            // BASIC COMMANDS
+            { cmd: '/help', alias: null, desc: '도움말을 표시하고 사용 가능한 모든 명령어 목록을 확인합니다.', usage: '처음 Claude Code를 시작할 때 실행하여 전체 명령어를 확인하세요.', category: 'basic', tags: ['essential'] },
+            { cmd: '/exit', alias: '/quit', desc: '현재 Claude Code 세션을 종료합니다.', usage: '작업 완료 후 세션을 안전하게 종료합니다. Ctrl+C 두 번과 동일합니다.', category: 'basic', tags: ['essential'] },
+            { cmd: '/clear', alias: '/reset, /new', desc: '대화 내용을 완전히 지우고 컨텍스트를 초기화합니다.', usage: '새 프로젝트 시작 시 이전 대화가 방해될 때 사용합니다.', category: 'basic', tags: ['essential'] },
+            { cmd: '/init', alias: null, desc: '프로젝트를 CLAUDE.md 가이드 파일로 초기화합니다.', usage: '새 프로젝트에서 Claude가 구조를 이해하도록 설정 파일을 생성합니다.', category: 'basic', tags: ['essential'] },
+            { cmd: '/doctor', alias: null, desc: 'Claude Code 설치 상태와 설정을 진단하고 검증합니다.', usage: '문제 발생 시 환경 설정 오류를 자동으로 감지합니다.', category: 'basic', tags: ['essential'] },
+            { cmd: '/powerup', alias: null, desc: '애니메이션 데모를 통해 핵심 기능을 빠르게 학습합니다.', usage: '초보자가 주요 기능을 인터랙티브하게 배울 수 있습니다.', category: 'basic', tags: ['essential', 'new'] },
+
+            // SESSION MANAGEMENT
+            { cmd: '/resume', alias: '/continue', desc: '이전에 중단된 대화를 재개합니다. 세션 ID나 이름으로 지정 가능.', usage: '어제 작업하던 세션을 오늘 이어서 진행할 때 유용합니다.', category: 'session', tags: ['advanced'] },
+            { cmd: '/branch', alias: '/fork', desc: '현재 지점에서 대화를 분기하여 새로운 방향을 탐색합니다.', usage: '여러 구현 방법을 실험할 때 원본을 보존하면서 분기를 만듭니다.', category: 'session', tags: ['advanced'] },
+            { cmd: '/rewind', alias: '/checkpoint', desc: '대화의 이전 지점으로 되돌아갑니다.', usage: 'Claude 응답이 잘못된 방향으로 갔을 때 롤백합니다.', category: 'session', tags: ['advanced'] },
+            { cmd: '/rename', alias: null, desc: '현재 세션에 이름을 지정하거나 자동으로 생성합니다.', usage: '중요한 작업 세션에 의미있는 이름을 붙여 나중에 쉽게 찾습니다.', category: 'session', tags: ['advanced'] },
+            { cmd: '/desktop', alias: '/app', desc: '현재 세션을 Claude Code Desktop 앱으로 전환합니다.', usage: '터미널에서 GUI 환경으로 계속하고 싶을 때 사용합니다. (macOS/Windows)', category: 'session', tags: ['advanced'] },
+            { cmd: '/remote-control', alias: '/rc', desc: '이 세션을 claude.ai에서 원격으로 제어할 수 있게 설정합니다.', usage: '로컬 터미널 세션을 웹에서 모니터링하거나 제어합니다.', category: 'session', tags: ['pro'] },
+            { cmd: '/teleport', alias: null, desc: '웹 세션을 로컬 터미널에서 재개합니다.', usage: 'claude.ai에서 작업하던 내용을 로컬 환경으로 가져옵니다.', category: 'session', tags: ['pro'] },
+            { cmd: '/remote-env', alias: null, desc: '웹 세션의 기본 원격 환경을 구성합니다.', usage: '원격 개발 환경 설정을 관리합니다.', category: 'session', tags: ['pro', 'new'] },
+
+            // CONTEXT & MEMORY
+            { cmd: '/context', alias: null, desc: '현재 컨텍스트 사용량을 시각적 그리드로 표시합니다.', usage: '대화가 길어져 컨텍스트 부족 시 사용량을 확인합니다.', category: 'context', tags: ['advanced'] },
+            { cmd: '/compact', alias: null, desc: '대화를 압축하고 선택적으로 포커스 지시를 적용합니다.', usage: '컨텍스트 한도에 가까워졌을 때 대화를 요약하여 계속 진행합니다.', category: 'context', tags: ['advanced'] },
+            { cmd: '/memory', alias: null, desc: 'CLAUDE.md 메모리 파일을 편집하고 자동 메모리 기능을 관리합니다.', usage: '프로젝트별 지침, 코딩 스타일을 저장해 Claude가 기억하게 합니다.', category: 'context', tags: ['advanced'] },
+            { cmd: '/add-dir', alias: null, desc: '파일 액세스를 위한 추가 작업 디렉토리를 등록합니다.', usage: '여러 프로젝트 폴더를 동시에 참조해야 할 때 사용합니다.', category: 'context', tags: ['advanced'] },
+            { cmd: '/btw', alias: null, desc: '대화 기록에 추가하지 않는 빠른 부가 질문입니다.', usage: '컨텍스트를 오염시키지 않고 빠른 질문을 던집니다.', category: 'context', tags: ['advanced', 'new'] },
+
+            // MODEL & SETTINGS
+            { cmd: '/model', alias: null, desc: '사용할 AI 모델을 선택하거나 변경합니다.', usage: '복잡한 작업에는 강력한 모델을, 간단한 작업에는 빠른 모델을 선택합니다.', category: 'model', tags: ['essential'] },
+            { cmd: '/effort', alias: null, desc: '모델의 노력 수준을 설정합니다. (low/medium/high/max/auto)', usage: '간단한 질문에는 low, 복잡한 디버깅에는 max로 비용을 최적화합니다.', category: 'model', tags: ['advanced'] },
+            { cmd: '/config', alias: '/settings', desc: '설정 인터페이스를 열어 테마, 모델, 출력 스타일 등을 조정합니다.', usage: 'Claude Code의 모든 설정을 한 곳에서 관리하는 중앙 허브입니다.', category: 'model', tags: ['essential'] },
+            { cmd: '/theme', alias: null, desc: '색상 테마를 변경합니다. 다크/라이트, 색맹 친화적 테마 지원.', usage: '눈의 피로를 줄이거나 접근성을 위해 테마를 전환합니다.', category: 'model', tags: ['essential'] },
+            { cmd: '/vim', alias: null, desc: 'Vim 편집 모드를 토글합니다.', usage: 'Vim 사용자라면 익숙한 키바인딩으로 입력할 수 있습니다.', category: 'model', tags: ['advanced'] },
+            { cmd: '/fast', alias: null, desc: '빠른 모드를 토글합니다. 속도와 비용을 품질과 교환합니다.', usage: '빠른 응답이 필요한 간단한 작업에 사용하면 비용을 절약합니다.', category: 'model', tags: ['advanced'] },
+            { cmd: '/voice', alias: null, desc: '푸시 투 토크 음성 입력 모드를 토글합니다.', usage: '타이핑 대신 음성으로 명령을 내려 핸즈프리 작업에 유용합니다.', category: 'model', tags: ['pro'] },
+            { cmd: '/keybindings', alias: null, desc: '키바인딩 구성 파일을 열거나 생성합니다.', usage: '자주 사용하는 명령에 단축키를 할당하여 생산성을 높입니다.', category: 'model', tags: ['advanced'] },
+            { cmd: '/color', alias: null, desc: '현재 세션의 프롬프트 바 색상을 설정합니다.', usage: '세션을 시각적으로 구분할 수 있게 색상을 지정합니다.', category: 'model', tags: ['advanced'] },
+            { cmd: '/terminal-setup', alias: null, desc: '터미널 키바인딩을 구성합니다.', usage: '필요한 터미널에서 키바인딩을 설정합니다.', category: 'model', tags: ['advanced'] },
+
+            // FILE & CODE
+            { cmd: '/diff', alias: null, desc: '커밋되지 않은 변경 사항과 턴별 diff를 보여주는 뷰어를 엽니다.', usage: 'Claude가 수정한 코드를 커밋 전에 변경 내용을 검토합니다.', category: 'file', tags: ['essential'] },
+            { cmd: '/copy', alias: null, desc: '마지막 Claude 응답을 클립보드에 복사합니다.', usage: '생성된 코드나 설명을 다른 곳에 붙여넣기 할 때 사용합니다.', category: 'file', tags: ['essential'] },
+            { cmd: '/export', alias: null, desc: '현재 대화를 일반 텍스트 파일로 내보냅니다.', usage: '중요한 대화를 문서로 저장하거나 팀과 공유합니다.', category: 'file', tags: ['advanced'] },
+            { cmd: '/permissions', alias: '/allowed-tools', desc: '도구 권한을 관리합니다. (allow, ask, deny 규칙)', usage: 'Claude가 파일 수정이나 명령 실행 시 권한을 세밀하게 제어합니다.', category: 'file', tags: ['advanced'] },
+            { cmd: '/security-review', alias: null, desc: '현재 브랜치의 보류 중인 변경 사항을 보안 취약점 분석합니다.', usage: '코드 커밋 전에 보안 문제가 없는지 자동으로 검사합니다.', category: 'file', tags: ['pro'] },
+            { cmd: '/plan', alias: null, desc: '플랜 모드로 진입하여 구현 전략을 수립합니다.', usage: '복잡한 기능 구현 전에 계획을 세우고 승인을 받습니다.', category: 'file', tags: ['advanced'] },
+            { cmd: '/statusline', alias: null, desc: 'Claude Code 상태 라인을 구성합니다.', usage: '상태 라인에 표시될 정보를 커스터마이징합니다.', category: 'file', tags: ['advanced'] },
+
+            // GITHUB
+            { cmd: '/pr-comments', alias: null, desc: 'GitHub PR의 댓글을 가져와 표시합니다.', usage: '코드 리뷰 피드백을 터미널에서 바로 확인하고 대응합니다.', category: 'github', tags: ['advanced'] },
+            { cmd: '/install-github-app', alias: null, desc: 'Claude GitHub Actions 앱을 설정합니다.', usage: 'GitHub Actions와 Claude를 연동하여 자동화된 코드 리뷰를 설정합니다.', category: 'github', tags: ['pro'] },
+            { cmd: '/review', alias: null, desc: '코드 리뷰를 수행합니다.', usage: 'PR 제출 전에 Claude의 코드 리뷰를 받아 품질을 향상시킵니다.', category: 'github', tags: ['advanced'] },
+            { cmd: '/install-slack-app', alias: null, desc: 'Claude Slack 앱을 설치합니다.', usage: 'Slack에서 직접 Claude와 대화하며 팀 협업을 강화합니다.', category: 'github', tags: ['pro'] },
+            { cmd: '/chrome', alias: null, desc: 'Chrome 브라우저 통합 설정을 구성합니다.', usage: 'Claude in Chrome 기능을 설정하고 관리합니다.', category: 'github', tags: ['advanced', 'new'] },
+
+            // MCP & PLUGINS
+            { cmd: '/mcp', alias: null, desc: 'MCP(Model Context Protocol) 서버 연결 및 OAuth 인증을 관리합니다.', usage: '외부 도구와 서비스를 Claude에 연결하여 기능을 확장합니다.', category: 'mcp', tags: ['pro'] },
+            { cmd: '/plugin', alias: null, desc: 'Claude Code 플러그인을 관리합니다.', usage: '서드파티 플러그인을 설치하여 Claude의 기능을 확장합니다.', category: 'mcp', tags: ['pro'] },
+            { cmd: '/reload-plugins', alias: null, desc: '모든 활성 플러그인을 다시 로드합니다.', usage: '플러그인 수정 후 변경 사항을 적용합니다.', category: 'mcp', tags: ['advanced'] },
+            { cmd: '/skills', alias: null, desc: '사용 가능한 모든 스킬 목록을 표시합니다.', usage: '어떤 스킬들이 설치되어 있는지 확인하고 활용 방법을 파악합니다.', category: 'mcp', tags: ['essential'] },
+            { cmd: '/agents', alias: null, desc: '에이전트 구성을 관리합니다.', usage: '특정 작업에 특화된 에이전트를 설정하고 관리합니다.', category: 'mcp', tags: ['pro'] },
+            { cmd: '/hooks', alias: null, desc: '도구 이벤트에 대한 훅 구성을 확인합니다.', usage: '특정 도구 호출 전후에 자동으로 실행될 스크립트를 설정합니다.', category: 'mcp', tags: ['pro'] },
+            { cmd: '/ide', alias: null, desc: 'IDE 통합을 관리하고 상태를 표시합니다.', usage: 'VS Code, JetBrains 등 IDE와의 연동 상태를 확인합니다.', category: 'mcp', tags: ['advanced'] },
+
+            // ACCOUNT
+            { cmd: '/login', alias: null, desc: 'Anthropic 계정에 로그인합니다.', usage: '새 기기에서 Claude Code를 시작하거나 계정을 전환합니다.', category: 'account', tags: ['essential'] },
+            { cmd: '/logout', alias: null, desc: 'Anthropic 계정에서 로그아웃합니다.', usage: '공용 컴퓨터에서 작업 후 보안을 위해 반드시 로그아웃합니다.', category: 'account', tags: ['essential'] },
+            { cmd: '/upgrade', alias: null, desc: '더 높은 플랜 티어로 업그레이드 페이지를 엽니다.', usage: '더 많은 기능과 사용량이 필요할 때 Pro/Max 플랜으로 업그레이드합니다.', category: 'account', tags: ['essential'] },
+            { cmd: '/privacy-settings', alias: null, desc: '개인정보 설정을 보고 업데이트합니다.', usage: '데이터 수집 및 사용에 대한 설정을 관리합니다. (Pro/Max)', category: 'account', tags: ['pro'] },
+            { cmd: '/passes', alias: null, desc: '친구들과 무료 1주일 Claude Code를 공유합니다.', usage: 'Claude Code를 처음 접하는 친구에게 체험 기회를 제공합니다.', category: 'account', tags: ['pro'] },
+            { cmd: '/extra-usage', alias: null, desc: '속도 제한 발생 시 추가 사용을 구성합니다.', usage: '한도에 도달했을 때 추가 비용으로 계속 사용할 수 있게 설정합니다.', category: 'account', tags: ['pro'] },
+            { cmd: '/mobile', alias: '/ios, /android', desc: 'Claude 모바일 앱 다운로드 QR 코드를 표시합니다.', usage: '모바일에서도 Claude를 사용하고 싶을 때 빠르게 앱을 다운로드합니다.', category: 'account', tags: ['essential'] },
+
+            // STATS & DIAGNOSTICS
+            { cmd: '/cost', alias: null, desc: '토큰 사용량 통계를 확인합니다.', usage: '현재 세션에서 사용한 토큰과 비용을 모니터링합니다.', category: 'stats', tags: ['essential'] },
+            { cmd: '/usage', alias: null, desc: '플랜 사용 한도 및 속도 제한 상태를 표시합니다.', usage: '월별 사용량과 남은 한도를 확인하여 계획적으로 사용합니다.', category: 'stats', tags: ['essential'] },
+            { cmd: '/stats', alias: null, desc: '일일 사용량, 세션 기록, 스트릭, 모델 선호도를 시각화합니다.', usage: 'Claude Code 사용 패턴을 분석하여 생산성을 개선합니다.', category: 'stats', tags: ['advanced'] },
+            { cmd: '/insights', alias: null, desc: 'Claude Code 세션 분석 보고서를 생성합니다.', usage: '프로젝트 영역, 상호작용 패턴, 마찰점을 파악하여 워크플로우를 개선합니다.', category: 'stats', tags: ['pro', 'new'] },
+            { cmd: '/status', alias: null, desc: '버전, 모델, 계정, 연결 상태를 표시합니다.', usage: '현재 환경 설정이 올바른지 빠르게 확인합니다.', category: 'stats', tags: ['essential'] },
+            { cmd: '/release-notes', alias: null, desc: '전체 변경 로그를 확인합니다.', usage: '새로운 기능과 버그 수정 내역을 확인하여 최신 기능을 활용합니다.', category: 'stats', tags: ['advanced'] },
+            { cmd: '/feedback', alias: '/bug', desc: 'Claude Code에 대한 피드백이나 버그를 제출합니다.', usage: '버그를 발견하거나 기능 제안이 있을 때 개발팀에 직접 전달합니다.', category: 'stats', tags: ['essential'] },
+            { cmd: '/tasks', alias: '/bashes', desc: '백그라운드 작업을 나열하고 관리합니다.', usage: '백그라운드에서 실행 중인 작업의 상태를 확인하고 제어합니다.', category: 'stats', tags: ['advanced'] },
+            { cmd: '/schedule', alias: null, desc: '클라우드 예약 작업을 생성, 업데이트, 실행합니다.', usage: '정기적인 코드 검토나 자동화 작업을 스케줄링합니다.', category: 'stats', tags: ['pro'] },
+            { cmd: '/stickers', alias: null, desc: 'Claude Code 스티커를 주문합니다.', usage: 'Claude Code 팬이라면 굿즈 스티커를 받아보세요!', category: 'stats', tags: ['essential'] },
+        ];
+
+        // Category metadata
+        const categoryMeta = {
+            basic: { icon: '&#9889;', title: 'BASIC COMMANDS', desc: '필수 기본 명령어' },
+            session: { icon: '&#128190;', title: 'SESSION MANAGEMENT', desc: '세션 및 대화 관리' },
+            context: { icon: '&#129504;', title: 'CONTEXT & MEMORY', desc: '컨텍스트와 메모리 관리' },
+            model: { icon: '&#9881;', title: 'MODEL & SETTINGS', desc: '모델 및 설정 조정' },
+            file: { icon: '&#128196;', title: 'FILE & CODE', desc: '파일 및 코드 작업' },
+            github: { icon: '&#128025;', title: 'GITHUB & INTEGRATIONS', desc: 'GitHub 및 외부 통합' },
+            mcp: { icon: '&#128268;', title: 'MCP & PLUGINS', desc: '플러그인 및 확장 기능' },
+            account: { icon: '&#128100;', title: 'ACCOUNT & AUTH', desc: '계정 및 인증 관리' },
+            stats: { icon: '&#128202;', title: 'STATS & DIAGNOSTICS', desc: '통계 및 진단 도구' }
+        };
+
+        // Favorites storage
+        let favorites = JSON.parse(localStorage.getItem('claudeCodeFavorites') || '[]');
+
+        // =============================================
+        // INITIALIZATION
+        // =============================================
+        function init() {
+            createParticles();
+            renderCommands();
+            setupEventListeners();
+            updateStats();
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        function renderCommands() {
+            const container = document.getElementById('commandsContainer');
+            container.innerHTML = '';
+
+            // Group by category
+            const grouped = {};
+            commandsDatabase.forEach(cmd => {
+                if (!grouped[cmd.category]) grouped[cmd.category] = [];
+                grouped[cmd.category].push(cmd);
+            });
+
+            // Render each category
+            Object.keys(categoryMeta).forEach(catKey => {
+                const meta = categoryMeta[catKey];
+                const commands = grouped[catKey] || [];
+
+                const section = document.createElement('section');
+                section.className = 'category';
+                section.dataset.category = catKey;
+
+                section.innerHTML = `
+                    <div class="category-header">
+                        <span class="category-icon">${meta.icon}</span>
+                        <h2 class="category-title">${meta.title}</h2>
+                        <span class="category-desc">${meta.desc} (${commands.length})</span>
+                    </div>
+                    <div class="commands-grid">
+                        ${commands.map(cmd => renderCommandCard(cmd)).join('')}
+                    </div>
+                `;
+
+                container.appendChild(section);
+            });
+
+            // Show all by default
+            document.querySelectorAll('.category').forEach(c => c.classList.add('active'));
+        }
+
+        function renderCommandCard(cmd) {
+            const isFavorite = favorites.includes(cmd.cmd);
+            const tagHtml = cmd.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('');
+
+            return `
+                <div class="command-card ${isFavorite ? 'favorite' : ''}" data-cmd="${cmd.cmd}">
+                    <div class="card-top">
+                        <div class="command-name">
+                            <span class="slash">/</span>${cmd.cmd.slice(1)}
+                            ${cmd.alias ? `<span class="command-alias">= ${cmd.alias}</span>` : ''}
+                        </div>
+                        <div class="card-actions">
+                            <button class="card-action favorite-btn ${isFavorite ? 'favorited' : ''}" data-cmd="${cmd.cmd}" title="Add to favorites">
+                                ${isFavorite ? '&#9733;' : '&#9734;'}
+                            </button>
+                            <button class="card-action copy-btn" data-cmd="${cmd.cmd}" title="Copy command">
+                                &#128203;
+                            </button>
+                        </div>
+                    </div>
+                    <p class="command-desc">${cmd.desc}</p>
+                    <div class="command-usage">
+                        <div class="command-usage-title">&#9654; 활용 팁</div>
+                        <p class="command-usage-text">${cmd.usage}</p>
+                    </div>
+                    <div class="tags">${tagHtml}</div>
+                </div>
+            `;
+        }
+
+        function updateStats() {
+            document.getElementById('totalCommands').textContent = commandsDatabase.length;
+            document.getElementById('favorites').textContent = favorites.length;
+            document.getElementById('allCount').textContent = commandsDatabase.length;
+        }
+
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const cat = btn.dataset.category;
+                    document.querySelectorAll('.category').forEach(c => {
+                        if (cat === 'all') {
+                            c.classList.add('active');
+                        } else {
+                            c.classList.toggle('active', c.dataset.category === cat);
+                        }
+                    });
+                });
+            });
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                document.querySelectorAll('.category').forEach(c => c.classList.add('active'));
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+                document.querySelectorAll('.command-card').forEach(card => {
+                    const cmdName = card.dataset.cmd.toLowerCase();
+                    const desc = card.querySelector('.command-desc').textContent.toLowerCase();
+                    card.style.display = (cmdName.includes(term) || desc.includes(term)) ? '' : 'none';
+                });
+            });
+
+            // Command card click
+            document.getElementById('commandsContainer').addEventListener('click', (e) => {
+                const card = e.target.closest('.command-card');
+                const favoriteBtn = e.target.closest('.favorite-btn');
+                const copyBtn = e.target.closest('.copy-btn');
+
+                if (favoriteBtn) {
+                    e.stopPropagation();
+                    toggleFavorite(favoriteBtn.dataset.cmd);
+                } else if (copyBtn) {
+                    e.stopPropagation();
+                    copyToClipboard(copyBtn.dataset.cmd);
+                } else if (card) {
+                    document.getElementById('terminalInput').value = card.dataset.cmd;
+                    document.getElementById('terminalInput').focus();
+                    document.querySelector('.terminal-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+
+            // Quick commands
+            document.querySelectorAll('.quick-cmd').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    processCommand(btn.dataset.cmd);
+                });
+            });
+
+            // Terminal input
+            const terminalInput = document.getElementById('terminalInput');
+            let historyIndex = -1;
+            let commandHistory = [];
+
+            terminalInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const cmd = terminalInput.value.trim();
+                    if (cmd) {
+                        commandHistory.unshift(cmd);
+                        historyIndex = -1;
+                        processCommand(cmd);
+                        terminalInput.value = '';
+                    }
+                } else if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const val = terminalInput.value.toLowerCase();
+                    if (val.startsWith('/')) {
+                        const match = commandsDatabase.find(c => c.cmd.startsWith(val));
+                        if (match) terminalInput.value = match.cmd;
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (historyIndex < commandHistory.length - 1) {
+                        historyIndex++;
+                        terminalInput.value = commandHistory[historyIndex];
+                    }
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (historyIndex > 0) {
+                        historyIndex--;
+                        terminalInput.value = commandHistory[historyIndex];
+                    } else {
+                        historyIndex = -1;
+                        terminalInput.value = '';
+                    }
+                }
+            });
+
+            // Terminal body click
+            document.getElementById('terminalBody').addEventListener('click', () => {
+                terminalInput.focus();
+            });
+
+            // Favorites button
+            document.getElementById('favoritesBtn').addEventListener('click', function() {
+                this.classList.toggle('active');
+                if (this.classList.contains('active')) {
+                    document.querySelectorAll('.category').forEach(c => c.classList.add('active'));
+                    document.querySelectorAll('.command-card').forEach(card => {
+                        card.style.display = favorites.includes(card.dataset.cmd) ? '' : 'none';
+                    });
+                } else {
+                    document.querySelectorAll('.command-card').forEach(card => {
+                        card.style.display = '';
+                    });
+                }
+            });
+
+            // Shortcuts panel
+            document.getElementById('shortcutsBtn').addEventListener('click', () => {
+                document.getElementById('shortcutsPanel').classList.toggle('show');
+            });
+
+            document.getElementById('closeShortcuts').addEventListener('click', () => {
+                document.getElementById('shortcutsPanel').classList.remove('show');
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    document.getElementById('searchInput').focus();
+                }
+                if (e.ctrlKey && e.key === '`') {
+                    e.preventDefault();
+                    terminalInput.focus();
+                }
+                if (e.ctrlKey && e.key === 'l') {
+                    e.preventDefault();
+                    processCommand('/clear');
+                }
+            });
+        }
+
+        // =============================================
+        // TERMINAL SIMULATOR
+        // =============================================
+        const terminalResponses = {
+            '/help': `<div class="terminal-line info">╔════════════════════════════════════════════╗</div>
+<div class="terminal-line info">║          AVAILABLE COMMANDS                ║</div>
+<div class="terminal-line info">╚════════════════════════════════════════════╝</div>
+<div class="help-grid">
+<div class="help-item"><span>/help</span> - 도움말</div>
+<div class="help-item"><span>/clear</span> - 초기화</div>
+<div class="help-item"><span>/model</span> - 모델 선택</div>
+<div class="help-item"><span>/status</span> - 상태 확인</div>
+<div class="help-item"><span>/cost</span> - 비용 확인</div>
+<div class="help-item"><span>/context</span> - 컨텍스트</div>
+<div class="help-item"><span>/doctor</span> - 진단</div>
+<div class="help-item"><span>/diff</span> - 변경사항</div>
+</div>`,
+            '/clear': { text: '<div class="terminal-line success">✓ Terminal cleared.</div>', clear: true },
+            '/model': `<div class="terminal-line info">┌─ SELECT MODEL ─────────────────────┐</div>
+<div class="terminal-line output">│ [1] claude-opus-4-5   ◀ CURRENT   │</div>
+<div class="terminal-line output">│ [2] claude-sonnet-4               │</div>
+<div class="terminal-line output">│ [3] claude-haiku-3.5              │</div>
+<div class="terminal-line info">└────────────────────────────────────┘</div>`,
+            '/status': `<div class="terminal-line info">┌─ SYSTEM STATUS ────────────────────┐</div>
+<div class="terminal-line success">│ ● Connection: Online               │</div>
+<div class="terminal-line output">│ ○ Model: claude-opus-4-5          │</div>
+<div class="terminal-line output">│ ○ Plan: Pro                       │</div>
+<div class="terminal-line output">│ ○ Version: 2026.04                │</div>
+<div class="terminal-line info">└────────────────────────────────────┘</div>`,
+            '/cost': `<div class="terminal-line info">┌─ TOKEN USAGE ──────────────────────┐</div>
+<div class="terminal-line output">│ Input:  12,450 tokens              │</div>
+<div class="terminal-line output">│ Output:  8,320 tokens              │</div>
+<div class="terminal-line success">│ Cost:   $0.42                      │</div>
+<div class="terminal-line info">└────────────────────────────────────┘</div>`,
+            '/context': `<div class="terminal-line info">CONTEXT USAGE</div>
+<div class="terminal-line success">████████████░░░░░░░░░░░░░░  42%</div>
+<div class="terminal-line output">Used: 84,000 / 200,000 tokens</div>`,
+            '/doctor': `<div class="terminal-line info">Running diagnostics...</div>
+<div class="terminal-line success">✓ Node.js: 20.11.0</div>
+<div class="terminal-line success">✓ Git: 2.43.0</div>
+<div class="terminal-line success">✓ API: Connected</div>
+<div class="terminal-line success">✓ Auth: Valid</div>
+<div class="terminal-line success">All systems operational!</div>`,
+            '/diff': `<div class="terminal-line info">┌─ UNCOMMITTED CHANGES ──────────────┐</div>
+<div class="terminal-line success">│ + src/App.tsx (modified)           │</div>
+<div class="terminal-line success">│ + src/utils.ts (modified)          │</div>
+<div class="terminal-line error">│ - old-config.js (deleted)          │</div>
+<div class="terminal-line info">└────────────────────────────────────┘</div>
+<div class="terminal-line output">+42 lines, -15 lines</div>`,
+            '/theme': `<div class="terminal-line info">┌─ THEMES ───────────────────────────┐</div>
+<div class="terminal-line output">│ [1] Dark ◀                         │</div>
+<div class="terminal-line output">│ [2] Light                          │</div>
+<div class="terminal-line output">│ [3] High Contrast                  │</div>
+<div class="terminal-line output">│ [4] Cyberpunk                      │</div>
+<div class="terminal-line info">└────────────────────────────────────┘</div>`,
+            '/skills': `<div class="terminal-line info">Available Skills:</div>
+<div class="terminal-line success">• commit</div>
+<div class="terminal-line success">• review-pr</div>
+<div class="terminal-line success">• security-review</div>
+<div class="terminal-line success">• tdd-workflow</div>
+<div class="terminal-line success">• vercel-deploy</div>`,
+            '/init': `<div class="terminal-line info">Initializing project...</div>
+<div class="terminal-line success">✓ Created CLAUDE.md</div>
+<div class="terminal-line success">✓ Detected: TypeScript, React</div>
+<div class="terminal-line success">Project initialized!</div>`,
+            '/memory': `<div class="terminal-line info">Memory entries: 12</div>
+<div class="terminal-line output">• Coding style: TypeScript strict</div>
+<div class="terminal-line output">• Testing: Jest</div>
+<div class="terminal-line output">• Commits: Conventional</div>`,
+            '/usage': `<div class="terminal-line info">Plan: Claude Pro</div>
+<div class="terminal-line success">████████░░░░░░░░░░░░  38% used</div>
+<div class="terminal-line output">Rate limit: Normal</div>`,
+            '/compact': `<div class="terminal-line success">✓ Conversation compressed</div>
+<div class="terminal-line output">Before: 84,000 → After: 28,500</div>
+<div class="terminal-line success">Saved: 66%</div>`,
+            '/exit': `<div class="terminal-line warning">Session will be saved.</div>
+<div class="terminal-line info">(Simulation - not actually exiting)</div>`,
+            '/vim': `<div class="terminal-line success">✓ Vim mode enabled</div>`,
+            '/fast': `<div class="terminal-line success">✓ Fast mode: ON</div>`,
+            '/login': `<div class="terminal-line success">✓ Logged in as: user@example.com</div>`,
+            '/logout': `<div class="terminal-line warning">⚠ Logging out...</div>
+<div class="terminal-line info">(Simulation)</div>`,
+            '/powerup': `<div class="terminal-line info">🚀 CLAUDE CODE TUTORIAL</div>
+<div class="terminal-line output">Explore commands below!</div>`,
+        };
+
+        function processCommand(cmd) {
+            const output = document.getElementById('terminalOutput');
+            const body = document.getElementById('terminalBody');
+
+            // Add input line
+            const inputLine = document.createElement('div');
+            inputLine.className = 'terminal-line input';
+            inputLine.innerHTML = `<span style="color:var(--neon-pink)">claude</span> <span style="color:var(--neon-cyan)">~/project</span> <span style="color:var(--neon-green)">></span> ${escapeHtml(cmd)}`;
+            output.appendChild(inputLine);
+
+            // Process
+            const baseCmd = cmd.toLowerCase().split(' ')[0];
+            const response = terminalResponses[baseCmd];
+
+            setTimeout(() => {
+                if (response) {
+                    if (typeof response === 'object' && response.clear) {
+                        output.innerHTML = '';
+                    }
+                    const respDiv = document.createElement('div');
+                    respDiv.innerHTML = typeof response === 'string' ? response : response.text;
+                    output.appendChild(respDiv);
+                } else if (cmd.startsWith('/')) {
+                    const errorLine = document.createElement('div');
+                    errorLine.className = 'terminal-line error';
+                    errorLine.textContent = `Unknown command: ${baseCmd}`;
+                    output.appendChild(errorLine);
+                    const hintLine = document.createElement('div');
+                    hintLine.className = 'terminal-line output';
+                    hintLine.textContent = 'Type /help for available commands.';
+                    output.appendChild(hintLine);
+                } else {
+                    const respLine = document.createElement('div');
+                    respLine.className = 'terminal-line info';
+                    respLine.innerHTML = `Processing: "${escapeHtml(cmd)}"<br><span style="color:#666">(Simulation mode)</span>`;
+                    output.appendChild(respLine);
+                }
+
+                output.appendChild(document.createElement('br'));
+                body.scrollTop = body.scrollHeight;
+            }, 300);
+
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // =============================================
+        // UTILITIES
+        // =============================================
+        function toggleFavorite(cmd) {
+            const idx = favorites.indexOf(cmd);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                showToast(`${cmd} removed from favorites`);
+            } else {
+                favorites.push(cmd);
+                showToast(`${cmd} added to favorites`);
+            }
+            localStorage.setItem('claudeCodeFavorites', JSON.stringify(favorites));
+            renderCommands();
+            updateStats();
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Copied: ${text}`);
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
